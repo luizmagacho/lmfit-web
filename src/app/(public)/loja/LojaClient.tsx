@@ -44,8 +44,9 @@ export function LojaClient() {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      setLoading(true);
+
+    async function load(showSpinner: boolean) {
+      if (showSpinner) setLoading(true);
       try {
         const { data } = await publicHttp.get<unknown>("/public/catalog/products", {
           params: {
@@ -68,9 +69,22 @@ export function LojaClient() {
       } finally {
         if (!cancelled) setLoading(false);
       }
-    })();
+    }
+
+    void load(true);
+
+    // Sem isso, uma aba deixada aberta mostra pra sempre o catálogo de quando carregou — se um
+    // produto for desativado/apagado nesse meio-tempo, o cliente ainda vê (e clica) numa peça que
+    // já não existe mais, caindo em "Produto não encontrado". Rebusca silenciosa (sem spinner) ao
+    // voltar pra aba encurta bastante essa janela, sem precisar de polling constante.
+    function onVisible() {
+      if (document.visibilityState === "visible") void load(false);
+    }
+    document.addEventListener("visibilitychange", onVisible);
+
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [category, size, color, priceMin, priceMax, sort]);
 

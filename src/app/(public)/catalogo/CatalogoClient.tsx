@@ -19,8 +19,9 @@ export function CatalogoClient() {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      setLoading(true);
+
+    async function load(showSpinner: boolean) {
+      if (showSpinner) setLoading(true);
       try {
         const { data } = await publicHttp.get<unknown>("/public/catalog/products");
         const list = extractListItems(data) as CatalogProduct[];
@@ -33,9 +34,20 @@ export function CatalogoClient() {
       } finally {
         if (!cancelled) setLoading(false);
       }
-    })();
+    }
+
+    void load(true);
+
+    // Mesma lógica de LojaClient.tsx: sem isso, uma aba aberta por um tempo mostra pra sempre o
+    // catálogo de quando carregou, deixando o cliente clicar num produto já desativado/apagado.
+    function onVisible() {
+      if (document.visibilityState === "visible") void load(false);
+    }
+    document.addEventListener("visibilitychange", onVisible);
+
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
 
