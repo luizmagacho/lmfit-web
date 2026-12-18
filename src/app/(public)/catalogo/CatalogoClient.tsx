@@ -10,6 +10,11 @@ import { useCartStore } from "@/stores/useCartStore";
 import { lmfitTokens } from "@/theme/tokens";
 import { useTenant } from "@/context/TenantContext";
 
+/** Igual a `LojaClient.tsx`: os filtros (busca, estoque, lançamentos) são aplicados no cliente
+ *  sobre `items` inteiro, então a busca precisa trazer o catálogo completo de uma vez — sem
+ *  `limit`, a API devolve só a primeira página (20 itens por padrão) e some com o resto. */
+const CATALOG_SCAN_LIMIT = 100;
+
 export function CatalogoClient() {
   const { tenant } = useTenant();
   const [items, setItems] = useState<CatalogProduct[]>([]);
@@ -23,7 +28,9 @@ export function CatalogoClient() {
     async function load(showSpinner: boolean) {
       if (showSpinner) setLoading(true);
       try {
-        const { data } = await publicHttp.get<unknown>("/public/catalog/products");
+        const { data } = await publicHttp.get<unknown>("/public/catalog/products", {
+          params: { limit: CATALOG_SCAN_LIMIT },
+        });
         const list = extractListItems(data) as CatalogProduct[];
         if (!cancelled) {
           setItems(list.length ? list : (Array.isArray(data) ? (data as CatalogProduct[]) : []));
