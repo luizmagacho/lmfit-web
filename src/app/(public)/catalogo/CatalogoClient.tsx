@@ -12,8 +12,9 @@ import { useTenant } from "@/context/TenantContext";
 
 /** Igual a `LojaClient.tsx`: os filtros (busca, estoque, lançamentos) são aplicados no cliente
  *  sobre `items` inteiro, então a busca precisa trazer o catálogo completo de uma vez — sem
- *  `limit`, a API devolve só a primeira página (20 itens por padrão) e some com o resto. */
-const CATALOG_SCAN_LIMIT = 100;
+ *  `limit`, a API devolve só a primeira página (20 itens por padrão) e some com o resto.
+ *  `SimpleProductGrid` revela essa lista aos poucos conforme o scroll (`useInfiniteReveal`). */
+const CATALOG_SCAN_LIMIT = 500;
 
 export function CatalogoClient() {
   const { tenant } = useTenant();

@@ -13,6 +13,7 @@ import { inferModeForUser, type CustomerRole } from "@/lib/pricing";
 import { useCatalogStore } from "@/stores/useCatalogStore";
 import { lmfitTokens } from "@/theme/tokens";
 import { productIsNew, retailPrice, type CatalogProduct } from "@/components/organisms/ProductGrid";
+import { useInfiniteReveal } from "@/hooks/useInfiniteReveal";
 
 function productInStock(p: CatalogProduct): boolean {
   if (Array.isArray(p.variants)) {
@@ -52,8 +53,13 @@ export function SimpleProductGrid({
       const hay = [p.name, p.sku, p.category].filter(Boolean).join(" ").toLowerCase();
       return hay.includes(q);
     });
-    // Peças com estoque primeiro; esgotadas (mas ativas) por último, acinzentadas no card.
+    // Lançamentos sempre no topo; dentro de cada grupo, peças com estoque primeiro — esgotadas
+    // (mas ativas) por último, acinzentadas no card.
     result.sort((a, b) => {
+      const aNew = productIsNew(a);
+      const bNew = productIsNew(b);
+      if (aNew && !bNew) return -1;
+      if (!aNew && bNew) return 1;
       const aStock = productInStock(a);
       const bStock = productInStock(b);
       if (aStock && !bStock) return -1;
@@ -62,6 +68,12 @@ export function SimpleProductGrid({
     });
     return result;
   }, [items, search, onlyInStock, onlyNew]);
+
+  const { visibleCount, sentinelRef } = useInfiniteReveal(
+    filtered.length,
+    `${search}|${onlyInStock}|${onlyNew}|${items.length}`,
+  );
+  const visible = filtered.slice(0, visibleCount);
 
   const mode = inferModeForUser(role);
 
@@ -97,8 +109,9 @@ export function SimpleProductGrid({
   }
 
   return (
+    <>
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-      {filtered.map((p) => {
+      {visible.map((p) => {
         const id = documentId(p) || String(p.slug ?? "");
         const slug = p.slug ? String(p.slug) : id;
         const urls = resolveProductImageUrls(p);
@@ -143,5 +156,7 @@ export function SimpleProductGrid({
         );
       })}
     </div>
+    {visibleCount < filtered.length ? <div ref={sentinelRef} aria-hidden className="h-px w-full" /> : null}
+    </>
   );
 }

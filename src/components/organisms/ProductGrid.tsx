@@ -16,6 +16,7 @@ import { useCatalogStore } from "@/stores/useCatalogStore";
 import { lmfitTokens } from "@/theme/tokens";
 import { useThemeTokens } from "@/context/TenantContext";
 import type { GridComposition } from "@/theme/storefrontPresets";
+import { useInfiniteReveal } from "@/hooks/useInfiniteReveal";
 
 export type CatalogProduct = Record<string, unknown> & {
   name?: string;
@@ -195,8 +196,14 @@ export function ProductGrid({
       const hay = [p.name, p.sku, p.category].filter(Boolean).join(" ").toLowerCase();
       return hay.includes(q);
     });
-    // Coloca peças com estoque primeiro
+    // Lançamentos sempre no topo (o backend já ordena assim, mas o front também filtra aqui por
+    // busca/estoque/onlyNew, então reaplica o mesmo critério pra continuar valendo depois disso);
+    // dentro de cada grupo, peças com estoque primeiro.
     result.sort((a, b) => {
+      const aNew = productIsNew(a);
+      const bNew = productIsNew(b);
+      if (aNew && !bNew) return -1;
+      if (!aNew && bNew) return 1;
       const aStock = productInStock(a);
       const bStock = productInStock(b);
       if (aStock && !bStock) return -1;
@@ -205,6 +212,12 @@ export function ProductGrid({
     });
     return result;
   }, [items, search, onlyInStock, onlyNew]);
+
+  const { visibleCount, sentinelRef } = useInfiniteReveal(
+    filtered.length,
+    `${search}|${onlyInStock}|${onlyNew}|${items.length}`,
+  );
+  const visible = filtered.slice(0, visibleCount);
 
   const mode = inferModeForUser(role);
 
@@ -236,8 +249,9 @@ export function ProductGrid({
   }
 
   return (
+    <>
     <div className={`grid ${gridColsClass} ${plpGap} ${gridFlowClass}`}>
-      {filtered.map((p, idx) => {
+      {visible.map((p, idx) => {
         const id = documentId(p) || String(p.slug ?? "");
         const slug = p.slug ? String(p.slug) : id;
         const urls = resolveProductImageUrls(p);
@@ -365,5 +379,7 @@ export function ProductGrid({
         );
       })}
     </div>
+    {visibleCount < filtered.length ? <div ref={sentinelRef} aria-hidden className="h-px w-full" /> : null}
+    </>
   );
 }

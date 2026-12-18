@@ -28,11 +28,13 @@ import { IndustrialHome } from "@/layouts/storefront/industrial/IndustrialHome";
  *  só exposto aqui como dado cru pra família que preferir renderizar como rail. */
 const MAX_NEW_ITEMS = 8;
 
-/** Alto o bastante pra trazer o catálogo inteiro numa única página — as vitrines editoriais
+/** Alto o bastante pra trazer o catálogo inteiro numa única busca — as vitrines editoriais
  *  (Lançamentos, Lookbook) precisam enxergar todo o catálogo pra cruzar `variantIds`/recência, não
- *  só a página atual; não há UI de paginação no `/loja` hoje, então uma busca única e generosa é o
- *  padrão mais simples que ainda atende as duas necessidades. */
-const EDITORIAL_SCAN_LIMIT = 100;
+ *  só uma página. O `ProductGrid` ainda revela essa lista aos poucos conforme o scroll
+ *  (`useInfiniteReveal`), então uma única busca generosa resolve as duas necessidades sem
+ *  paginação de verdade no servidor — o limite real de página é o `limit` máximo aceito pela API
+ *  (1000, hoje), bem acima de qualquer catálogo real do tenant. */
+const EDITORIAL_SCAN_LIMIT = 500;
 
 export function LojaClient() {
   const [items, setItems] = useState<CatalogProduct[]>([]);
