@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getServerProduct, extractServerPrice, serverProductInStock } from "@/lib/serverTenant";
+import { resolvePrimaryImageUrl } from "@/lib/productImageUrl";
 import { ProductDetailClient } from "./ProductDetailClient";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export async function generateMetadata({
 
   const title = product.name;
   const description = product.description || `Compre ${product.name}.`;
-  const image = product.primaryImageUrl || product.images?.[0];
+  const image = resolvePrimaryImageUrl(product);
 
   return {
     title,
@@ -57,7 +58,7 @@ export default async function LojaProductPage({
         "@type": "Product",
         name: product.name,
         description: product.description,
-        image: product.primaryImageUrl || product.images?.[0],
+        image: resolvePrimaryImageUrl(product),
         offers: {
           "@type": "Offer",
           price: extractServerPrice(product.priceRetail).toFixed(2),

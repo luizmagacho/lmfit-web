@@ -1,18 +1,34 @@
 type Row = Record<string, unknown>;
 
+const CLOUDINARY_UPLOAD_MARKER = "/image/upload/";
+
+/**
+ * Pede ao Cloudinary pra entregar a imagem num formato que o navegador
+ * sabe exibir (f_auto), mesmo quando o arquivo original enviado é HEIC/HEIF
+ * (padrão de foto do iPhone) ou outro formato sem suporte nativo em <img>.
+ */
+function applyCloudinaryTransform(url: string): string {
+  if (!url.includes("res.cloudinary.com/")) return url;
+  const idx = url.indexOf(CLOUDINARY_UPLOAD_MARKER);
+  if (idx === -1) return url;
+  const afterUpload = url.slice(idx + CLOUDINARY_UPLOAD_MARKER.length);
+  if (/^f_auto\b/.test(afterUpload)) return url;
+  return url.slice(0, idx + CLOUDINARY_UPLOAD_MARKER.length) + "f_auto,q_auto/" + afterUpload;
+}
+
 function rewriteUrl(url: string): string {
-  if (url.startsWith("http://localhost:4000")) {
+  let result = url;
+  if (result.startsWith("http://localhost:4000")) {
     const apiBase = process.env.NEXT_PUBLIC_API_URL;
     // Se temos um endpoint da API configurado e não é o localhost, usa ele
     if (apiBase && !apiBase.includes("localhost")) {
-      return url.replace("http://localhost:4000", apiBase);
-    }
-    // Se estamos no navegador testando pelo IP da rede local
-    if (typeof window !== "undefined" && window.location.hostname !== "localhost") {
-      return url.replace("http://localhost:4000", `http://${window.location.hostname}:4000`);
+      result = result.replace("http://localhost:4000", apiBase);
+    } else if (typeof window !== "undefined" && window.location.hostname !== "localhost") {
+      // Se estamos no navegador testando pelo IP da rede local
+      result = result.replace("http://localhost:4000", `http://${window.location.hostname}:4000`);
     }
   }
-  return url;
+  return applyCloudinaryTransform(result);
 }
 
 export function coerceImageUrlEntry(item: unknown): string | null {
