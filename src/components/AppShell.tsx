@@ -38,7 +38,8 @@ import {
   Undo2,
   MessageCircle,
   Megaphone,
-  Barcode
+  Barcode,
+  Bookmark
 } from "lucide-react";
 
 // Loop 31 — os 6 primeiros ficam na ordem de prioridade pedida (Dashboard, Produtos, Produção,
@@ -47,6 +48,7 @@ import {
 const navKeys = [
   { href: "/dashboard", key: "nav.dashboard", icon: LayoutDashboard },
   { href: "/products", key: "nav.products", icon: Package },
+  { href: "/brands", key: "nav.brands", icon: Bookmark },
   { href: "/production", key: "nav.production", icon: Scissors },
   { href: "/orders", key: "nav.orders", icon: ShoppingCart },
   { href: "/pdv", key: "nav.pdv", icon: Smartphone },
@@ -103,6 +105,10 @@ const tourStepsInfo: Record<string, { title: string; desc: string }> = {
   "nav.products": {
     title: "Produtos (Grade e SKU)",
     desc: "Grade de cor x tamanho com gerador dinâmico de SKUs inteligentes em tempo real."
+  },
+  "nav.brands": {
+    title: "Subcategorias e destaques",
+    desc: "Crie as subcategorias (ex.: suas marcas), envie a logo de cada uma e escolha quais aparecem no topo da loja."
   },
   "nav.labels": {
     title: "Etiquetas",

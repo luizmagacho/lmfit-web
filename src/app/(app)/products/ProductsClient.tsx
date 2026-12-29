@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, useMemo } from "react";
+import { useRef, useState, useMemo, useEffect } from "react";
+import { http } from "@/lib/http";
 import { ProductImageCell } from "@/components/ProductImageCell";
 import { ProductVariantsEditor, generateSkuSuggestion } from "@/components/ProductVariantsEditor";
 import { ReadyMadeItemFields, type ReadyMadeValue } from "@/components/ReadyMadeItemFields";
@@ -140,6 +141,30 @@ export function ProductsClient() {
   const readyMadeRef = useRef<ReadyMadeValue>(EMPTY_READY_MADE);
   const [applyPriceToken, setApplyPriceToken] = useState(0);
   const [search, setSearch] = useState("");
+  const [brandOptions, setBrandOptions] = useState<{ value: string; label: string }[] | null>(null);
+
+  useEffect(() => {
+    http
+      .get<{ _id: string; name: string }[]>("/store-categories")
+      .then(({ data }) =>
+        setBrandOptions([{ value: "", label: "Sem subcategoria" }, ...data.map((c) => ({ value: c._id, label: c.name }))]),
+      )
+      .catch(() => setBrandOptions(null));
+  }, []);
+
+  // O campo só entra depois que a lista carregou: um seletor vazio apagaria a subcategoria ao salvar.
+  const formColumns = useMemo<ResourceColumn[]>(() => {
+    if (!brandOptions) return columns;
+    const at = columns.findIndex((c) => c.key === "category") + 1;
+    const brand: ResourceColumn = {
+      key: "storeCategoryId",
+      label: "Subcategoria (marca)",
+      fieldType: "select",
+      selectOptions: brandOptions,
+      excel: false,
+    };
+    return [...columns.slice(0, at), brand, ...columns.slice(at)];
+  }, [brandOptions]);
 
   const filterRows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -162,7 +187,7 @@ export function ProductsClient() {
       modalLayout="wide"
       modalTitleCreate="Novo produto"
       modalTitleEdit="Editar produto"
-      columns={columns}
+      columns={formColumns}
       tableColumns={[...TABLE_COLUMNS]}
       filterRows={filterRows}
       normalizeRowForForm={flattenFirstVariantOnRow}
@@ -282,6 +307,11 @@ export function ProductsClient() {
             >
               {String(row.name ?? "—")}
             </p>
+            {row.storeCategoryId ? (
+              <p className="text-xs mt-0.5 truncate" style={{ color: lmfitTokens.accentBlue }}>
+                {brandOptions?.find((o) => o.value === String(row.storeCategoryId))?.label}
+              </p>
+            ) : null}
             {row.category ? (
               <p className="text-xs mt-0.5 truncate" style={{ color: lmfitTokens.textMuted }}>
                 {String(row.category)}
