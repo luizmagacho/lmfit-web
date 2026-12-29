@@ -23,7 +23,8 @@ export function productPriceRetail(p: ProductLike): number {
 export function productPriceWholesale(p: ProductLike): number | null {
   const anyp = p as { priceWholesale?: unknown };
   if (anyp.priceWholesale === undefined || anyp.priceWholesale === null || anyp.priceWholesale === "") return null;
-  return extractPrice(anyp.priceWholesale);
+  const n = extractPrice(anyp.priceWholesale);
+  return n > 0 ? n : null;
 }
 
 export function productMinWholesale(p: ProductLike): number {

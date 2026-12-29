@@ -14,6 +14,7 @@ import { useCatalogStore } from "@/stores/useCatalogStore";
 import { lmfitTokens } from "@/theme/tokens";
 import { productIsNew, retailPrice, type CatalogProduct } from "@/components/organisms/ProductGrid";
 import { useInfiniteReveal } from "@/hooks/useInfiniteReveal";
+import { productPriceWholesale } from "@/lib/products/variantPricing";
 
 function productInStock(p: CatalogProduct): boolean {
   if (Array.isArray(p.variants)) {
@@ -115,7 +116,7 @@ export function SimpleProductGrid({
         const id = documentId(p) || String(p.slug ?? "");
         const slug = p.slug ? String(p.slug) : id;
         const urls = resolveProductImageUrls(p);
-        const price = retailPrice(p);
+        const price = (mode === "atacado" ? productPriceWholesale(p) : null) ?? retailPrice(p);
         const isNew = productIsNew(p);
         const inStock = productInStock(p);
         return (

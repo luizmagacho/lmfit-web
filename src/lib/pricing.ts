@@ -46,7 +46,8 @@ export function resolveUnitPrice(input: PricingInput, quantity: number, role: Cu
 } {
   const qty = Math.max(1, Math.floor(quantity || 1));
   const baseRetail = firstFinite([input.priceRetail, input.price, 0]);
-  const baseWholesale = firstFinite([input.priceWholesale, input.priceRetail, input.price, 0]);
+  // Atacado 0 é campo não preenchido no cadastro, não peça de graça.
+  const baseWholesale = input.priceWholesale && input.priceWholesale > 0 ? input.priceWholesale : baseRetail;
   const minQty = Math.max(1, Math.floor(input.minWholesaleQty ?? 1));
   const userMode = inferModeForUser(role);
   if (userMode === "atacado" || qty >= minQty) {
