@@ -42,7 +42,10 @@ export function VariantGrid({
       const vid = d.serverId || d.clientKey || `row-${i}`;
       const dPrice = extractPrice(d.price);
       const variantRetail = dPrice > 0 ? dPrice : retail;
-      const variantWholesale = wholesale ?? variantRetail;
+      const raw = Array.isArray(product.variants)
+        ? (product.variants as Record<string, unknown>[]).find((v) => documentId(v) === vid)
+        : undefined;
+      const variantWholesale = (raw ? productPriceWholesale(raw) : null) ?? wholesale ?? variantRetail;
       const { price } = resolveUnitPrice(
         {
           priceRetail: variantRetail,
@@ -58,6 +61,8 @@ export function VariantGrid({
         color: d.color === "Único" ? undefined : d.color,
         size: d.size === "Único" ? undefined : d.size,
         unitPrice: price,
+        retailPrice: variantRetail,
+        wholesalePrice: variantWholesale,
         stock: d.quantityInStock,
         acceptsBackorder: d.acceptsBackorder,
       };
@@ -77,7 +82,6 @@ export function VariantGrid({
       setLocalQty((prev) => ({ ...prev, [row.variantId]: next }));
       if (!product) return;
       const retail = productPriceRetail(product);
-      const wholesale = productPriceWholesale(product);
       const minQty = productMinWholesale(product);
       const pid = documentId(product);
       const name = String((product as { name?: unknown }).name ?? "Produto");
@@ -94,8 +98,8 @@ export function VariantGrid({
             sku: row.sku,
             color: row.color,
             size: row.size,
-            priceRetail: row.unitPrice || retail,
-            priceWholesale: wholesale ?? row.unitPrice,
+            priceRetail: row.retailPrice || retail,
+            priceWholesale: row.wholesalePrice ?? row.unitPrice,
             minWholesaleQty: minQty,
             imageUrl: img,
           },

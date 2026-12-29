@@ -12,6 +12,8 @@ export type VariantRowData = {
   color?: string;
   size?: string;
   unitPrice: number;
+  retailPrice?: number;
+  wholesalePrice?: number;
   stock: number;
   /** Sem isto, "Encomendar" aparecia pra QUALQUER variante sem estoque — o cliente conseguia
    *  adicionar à sacola e só descobria, na hora de finalizar, que o servidor rejeita porque

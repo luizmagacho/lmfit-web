@@ -60,3 +60,10 @@ describe("inferModeForUser", () => {
     expect(inferModeForUser("guest")).toBe("varejo");
   });
 });
+
+describe("resolveUnitPrice com atacado zerado", () => {
+  it("usa o preço de varejo em vez de cobrar zero", () => {
+    const r = resolveUnitPrice({ priceRetail: 90, priceWholesale: 0 }, 1, "wholesaler");
+    expect(r.price).toBe(90);
+  });
+});

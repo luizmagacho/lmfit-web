@@ -73,3 +73,14 @@ Compare these routes/pages against the mobile app and API:
 - Tenant resolved via API header `x-tenant-slug`
 - Theme tokens in `src/theme/tokens.ts` — use `lmfitTokens.accentBlue` (not `.secondary`)
 - Web port: `npm run dev` → localhost:3000
+
+## Versionamento (obrigatório em todo PR)
+
+- Todo PR sobe a versão do `package.json` (1.0.1, 1.0.2, ...): `npm version <x.y.z> --no-git-tag-version`.
+- Registre a mudança em `CHANGELOG.md` numa seção `## x.y.z`.
+- O workflow `Version` reprova o PR sem isso e cria a tag `vx.y.z` no merge para a `main`.
+- Nada vai direto para a `main`.
+
+### Voltar uma versão
+Na Vercel, abra o projeto `lmfit-web` → Deployments → deploy anterior → **Instant Rollback**.
+Depois reverta o PR no GitHub (botão Revert) em um novo PR, com versão nova.
