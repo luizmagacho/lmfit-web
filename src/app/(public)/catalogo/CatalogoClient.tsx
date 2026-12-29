@@ -9,6 +9,9 @@ import type { CatalogProduct } from "@/components/organisms/ProductGrid";
 import { useCartStore } from "@/stores/useCartStore";
 import { lmfitTokens } from "@/theme/tokens";
 import { useTenant } from "@/context/TenantContext";
+import { StoreHighlights } from "@/components/organisms/StoreHighlights";
+import { useStoreCategories } from "@/hooks/useStoreCategories";
+import { filterByCategory } from "@/lib/storeCategories";
 
 /** Igual a `LojaClient.tsx`: os filtros (busca, estoque, lançamentos) são aplicados no cliente
  *  sobre `items` inteiro, então a busca precisa trazer o catálogo completo de uma vez — sem
@@ -22,6 +25,8 @@ export function CatalogoClient() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const role = useCartStore((s) => s.role);
+  const { categories, selectedId, select } = useStoreCategories();
+  const visibleItems = filterByCategory(items, categories, selectedId);
 
   useEffect(() => {
     let cancelled = false;
@@ -71,13 +76,14 @@ export function CatalogoClient() {
             : "Compre a partir de R$ para levar no atacado; filtros e estoque em tempo real."}
         </p>
       </header>
+      <StoreHighlights categories={categories} selectedId={selectedId} onSelect={select} />
       <SimpleCatalogFilters />
       {err ? (
         <p className="text-sm" style={{ color: lmfitTokens.error }}>
           {err}
         </p>
       ) : null}
-      <SimpleProductGrid items={items} loading={loading} role={role} />
+      <SimpleProductGrid items={visibleItems} loading={loading} role={role} />
     </div>
   );
 }

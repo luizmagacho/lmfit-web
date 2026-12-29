@@ -27,6 +27,9 @@ import { IndustrialHome } from "@/layouts/storefront/industrial/IndustrialHome";
  *  atlético); mesmo critério e teto que `NewArrivalsShelf` já usa internamente pro próprio shelf,
  *  só exposto aqui como dado cru pra família que preferir renderizar como rail. */
 const MAX_NEW_ITEMS = 8;
+import { StoreHighlights } from "@/components/organisms/StoreHighlights";
+import { useStoreCategories } from "@/hooks/useStoreCategories";
+import { filterByCategory } from "@/lib/storeCategories";
 
 /** Alto o bastante pra trazer o catálogo inteiro numa única busca — as vitrines editoriais
  *  (Lançamentos, Lookbook) precisam enxergar todo o catálogo pra cruzar `variantIds`/recência, não
@@ -41,6 +44,8 @@ export function LojaClient() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const role = useCartStore((s) => s.role);
+  const { categories, selectedId, select } = useStoreCategories();
+  const visibleItems = filterByCategory(items, categories, selectedId);
   const { category, size, color, priceMin, priceMax, sort } = useCatalogStore();
   const { tenant } = useTenant();
 
@@ -102,7 +107,7 @@ export function LojaClient() {
     trustBar: <TrustBar />,
     coupon: <CouponBanner />,
     lookbook: <Lookbook items={items} role={role} />,
-    newArrivals: <NewArrivalsShelf items={items} role={role} />,
+    newArrivals: <NewArrivalsShelf items={visibleItems} role={role} />,
     filtersBlock: (
       <>
         <CatalogFilters />
@@ -113,21 +118,30 @@ export function LojaClient() {
         ) : null}
       </>
     ),
-    grid: <ProductGrid items={items} loading={loading} role={role} />,
-    newItems: items.filter(productIsNew).slice(0, MAX_NEW_ITEMS),
+    grid: <ProductGrid items={visibleItems} loading={loading} role={role} />,
+    newItems: visibleItems.filter(productIsNew).slice(0, MAX_NEW_ITEMS),
   };
 
-  switch (resolveLayoutFamily(tenant?.storefront?.themePreset)) {
-    case "editorial":
-      return <EditorialHome slots={slots} />;
-    case "minimal":
-      return <MinimalHome slots={slots} />;
-    case "expressive":
-      return <ExpressiveHome slots={slots} />;
-    case "industrial":
-      return <IndustrialHome slots={slots} tenant={tenant} />;
-    case "classic":
-    default:
-      return <ClassicHome slots={slots} />;
-  }
+  const home = (() => {
+    switch (resolveLayoutFamily(tenant?.storefront?.themePreset)) {
+      case "editorial":
+        return <EditorialHome slots={slots} />;
+      case "minimal":
+        return <MinimalHome slots={slots} />;
+      case "expressive":
+        return <ExpressiveHome slots={slots} />;
+      case "industrial":
+        return <IndustrialHome slots={slots} tenant={tenant} />;
+      case "classic":
+      default:
+        return <ClassicHome slots={slots} />;
+    }
+  })();
+
+  return (
+    <>
+      <StoreHighlights categories={categories} selectedId={selectedId} onSelect={select} />
+      {home}
+    </>
+  );
 }
