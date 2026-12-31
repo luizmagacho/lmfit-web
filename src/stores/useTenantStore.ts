@@ -34,6 +34,8 @@ export interface StorefrontConfig {
   themePreset?: string;
   /** Loop 4 — mensagens da faixa de avisos no topo; vazio/ausente não renderiza a faixa. */
   announcements?: string[];
+  /** Título do /catalogo; vazio = "Catálogo". */
+  catalogTitle?: string;
   heroTitle?: string;
   heroSubtitle?: string;
   heroCtaLabel?: string;

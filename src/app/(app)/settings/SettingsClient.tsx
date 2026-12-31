@@ -11,6 +11,7 @@ import { useTenantStore } from "@/stores/useTenantStore";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { http } from "@/lib/http";
 import { extractListItems } from "@/lib/normalizeApiList";
+import { StoreIdentityCard } from "./StoreIdentityCard";
 import { STOREFRONT_PRESETS, DEFAULT_THEME_PRESET, type ThemePreset } from "@/theme/storefrontPresets";
 import { buildStorefrontUrl } from "@/lib/tenantSlug";
 import { isValidCep, lookupCep, maskCep, onlyCepDigits } from "@/lib/cep";
@@ -688,6 +689,8 @@ export function SettingsClient() {
 
       <div className="space-y-6">
         
+        {user?.role === "admin" && <StoreIdentityCard />}
+
         {/* Customization Section (Admin Only) */}
         {user?.role === "admin" && (
           <section className="rounded-2xl border p-6 md:p-8 bg-[var(--card-bg)] shadow-sm" style={{ borderColor: lmfitTokens.border }}>
