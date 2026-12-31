@@ -20,6 +20,7 @@ export function BrandsClient() {
   const [items, setItems] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [assigning, setAssigning] = useState<Category | null>(null);
   const closeAssign = useCallback(() => setAssigning(null), []);
@@ -76,6 +77,17 @@ export function BrandsClient() {
     }, "Não foi possível enviar a logo.");
   }
 
+  function rename(e: React.FormEvent) {
+    e.preventDefault();
+    if (!renaming?.name.trim()) return;
+    const { id } = renaming;
+    const value = renaming.name.trim();
+    void run(async () => {
+      await http.patch(`/store-categories/${id}`, { name: value });
+      setRenaming(null);
+    }, "Não foi possível renomear.");
+  }
+
   function create(e: React.FormEvent) {
     e.preventDefault();
     const value = name.trim();
@@ -90,7 +102,7 @@ export function BrandsClient() {
   const button = "min-h-10 px-3 rounded-lg border text-sm disabled:opacity-40";
 
   return (
-    <div className="space-y-4 max-w-3xl">
+    <div className="space-y-4 max-w-4xl">
       <header>
         <h1 className="text-2xl font-semibold" style={{ color: lmfitTokens.text }}>Subcategorias e destaques</h1>
         <p className="text-sm mt-1" style={{ color: lmfitTokens.textMuted }}>
@@ -129,7 +141,30 @@ export function BrandsClient() {
                   c.name.slice(0, 2)
                 )}
               </span>
-              <span className="flex-1 min-w-[8rem] font-medium" style={{ color: lmfitTokens.text }}>{c.name}</span>
+              {renaming?.id === c._id ? (
+                <form onSubmit={rename} className="flex-1 min-w-[12rem] flex gap-2">
+                  <input
+                    autoFocus
+                    value={renaming.name}
+                    onChange={(e) => setRenaming({ id: c._id, name: e.target.value })}
+                    onKeyDown={(e) => e.key === "Escape" && setRenaming(null)}
+                    maxLength={60}
+                    aria-label={`Novo nome de ${c.name}`}
+                    className="flex-1 min-w-0 min-h-10 border rounded-lg px-3 text-sm bg-transparent"
+                    style={{ ...border, color: lmfitTokens.text }}
+                  />
+                  <button type="submit" disabled={busy || !renaming.name.trim()} className={button} style={{ ...border, color: lmfitTokens.text }}>
+                    OK
+                  </button>
+                </form>
+              ) : (
+                <>
+                  <span className="flex-1 min-w-[8rem] font-medium" style={{ color: lmfitTokens.text }}>{c.name}</span>
+                  <button type="button" className={button} style={{ ...border, color: lmfitTokens.text }} onClick={() => setRenaming({ id: c._id, name: c.name })}>
+                    Renomear
+                  </button>
+                </>
+              )}
               <label className={`${button} inline-flex items-center cursor-pointer`} style={{ ...border, color: lmfitTokens.text }}>
                 {c.logoUrl ? "Trocar logo" : "Enviar logo"}
                 <input

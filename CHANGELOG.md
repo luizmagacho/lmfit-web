@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3
+
+- Configurações: nome, endereço e título da página do catálogo editáveis.
+- O `/catalogo` passa a mostrar só "Catálogo" (ou o título escolhido).
+- Subcategorias podem ser renomeadas.
+- Requer a API 1.0.3.
+
 ## 1.0.2
 
 - Subcategorias/marcas (ex.: LMFit, Muza): tela no painel com logo, ordem e quais aparecem no topo.

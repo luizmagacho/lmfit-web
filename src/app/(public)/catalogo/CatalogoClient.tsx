@@ -68,7 +68,7 @@ export function CatalogoClient() {
     <div className="space-y-4">
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold font-sans" style={{ color: lmfitTokens.text }}>
-          Catálogo {tenant?.name || "Kivo"}
+          {tenant?.storefront?.catalogTitle || "Catálogo"}
         </h1>
         <p className="text-sm" style={{ color: lmfitTokens.textMuted }}>
           {role === "wholesaler" || role === "staff"
